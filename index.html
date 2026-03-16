@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Academia IS - Ing. Rodríguez</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M32 12c-8 0-15 6-15 14 0 5 3 9 7 11v4c0 1 1 2 2 2h12c1 0 2-1 2-2v-4c4-2 7-6 7-11 0-8-7-14-15-14z' fill='url(%23g)' opacity='0.9'/%3E%3Ccircle cx='26' cy='24' r='2' fill='%2322d3ee'/%3E%3Ccircle cx='38' cy='24' r='2' fill='%2322d3ee'/%3E%3Ccircle cx='32' cy='30' r='2' fill='%2322d3ee'/%3E%3Cline x1='26' y1='24' x2='32' y2='30' stroke='%2322d3ee' stroke-width='1.5' opacity='0.7'/%3E%3Cline x1='38' y1='24' x2='32' y2='30' stroke='%2322d3ee' stroke-width='1.5' opacity='0.7'/%3E%3Crect x='28' y='41' width='8' height='3' rx='1' fill='%236366f1' opacity='0.6'/%3E%3Crect x='28' y='45' width='8' height='3' rx='1' fill='%236366f1' opacity='0.4'/%3E%3Ctext x='32' y='58' text-anchor='middle' font-size='7' font-weight='bold' fill='%23818cf8' font-family='sans-serif'%3EIS%3C/text%3E%3C/svg%3E">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@18.2.0",
+        "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+        "lucide-react": "https://esm.sh/lucide-react@0.292.0"
+      }
+    }
+  </script>
+
+    <style>
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
+        }
+
+        .animate-shake {
+            animation: shake 0.3s ease-in-out;
+        }
+
+        /* Ajustes para evitar overflow en móviles */
+        body {
+            max-width: 100vw;
+            overflow-x: hidden;
+            overscroll-behavior-y: contain;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-950">
+    <div id="root"></div>
+
+    <script type="text/babel" data-type="module">
+        import React, { useState, useEffect } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import {
+            BookOpen, BrainCircuit, Gamepad2, Trophy,
+            ChevronRight, ArrowLeft, CheckCircle2, XCircle,
+            RefreshCcw, Zap, Clock, ListChecks, ShieldAlert,
+            Star, Activity, Layers, ServerCog
+        } from 'lucide-react';
+
+        // ==========================================
+        // 📚 BASE DE DATOS DE CONOCIMIENTO (DEL PDF)
+        // ==========================================
+
+        const quizData = [
+            {
+                question: "¿Cuál es la causa principal por la que el software se deteriora si físicamente no sufre desgaste?",
+                options: ["Obsolescencia del hardware.", "Entropía estructural por cambios y parches (mantenimiento).", "Falta de compilación.", "Virus informáticos."],
+                correct: 1,
+                explanation: "El software no se estropea, pero sufre deterioro (entropía) al recibir parches durante el mantenimiento, introduciendo defectos."
+            },
+            {
+                question: "¿Qué porcentaje del esfuerzo real implica la codificación según la mentalidad moderna de la IS?",
+                options: ["80%", "50%", "20%", "100%"],
+                correct: 2,
+                explanation: "La codificación es solo el 20%. El 80% restante es diseño, arquitectura, testing y mantenimiento."
+            },
+            {
+                question: "La Ingeniería de Software es una tecnología multicapa. ¿Cuál es el fundamento sobre el que se apoya todo?",
+                options: ["Las Herramientas (IDE, CASE)", "El Proceso", "Los Métodos (modelado, diseño)", "Calidad Total (TQM)"],
+                correct: 3,
+                explanation: "Toda disciplina descansa sobre una base de Calidad Total (TQM). Sobre ella se apila el Proceso, luego los Métodos y finalmente las Herramientas."
+            },
+            {
+                question: "¿Qué es un Requisito 'Esperado' según el Despliegue de la Función de Calidad (DFC)?",
+                options: ["Una función explícitamente pedida.", "Algo que supera expectativas (Emocionante).", "Algo implícito; el cliente asume que está y su ausencia es catastrófica.", "Una restricción de rendimiento."],
+                correct: 2,
+                explanation: "Esperados: Son implícitos (ej. no borrar datos al cerrar). Su ausencia es catastrófica aunque no los pidan expresamente."
+            },
+            {
+                question: "¿A qué áreas se refiere la Guía SWEBOK V3.0?",
+                options: ["A los 5 niveles de madurez de CMMI.", "A las 15 áreas clave de conocimiento de la profesión (IEEE/ISO).", "A los lenguajes de programación obsoletos.", "A las métricas de hardware."],
+                correct: 1,
+                explanation: "SWEBOK es el estándar mundial que estandariza la currícula en 15 áreas clave (Requirements, Design, Construction, etc.)."
+            },
+            {
+                question: "Mito del Desarrollador: 'Mi trabajo termina cuando el programa compila'. ¿Por qué es falso?",
+                options: ["Porque debe instalar el hardware.", "Porque el 60-80% del esfuerzo ocurre post-entrega y hay que entregar documentación/modelos.", "Porque el cliente siempre pide más.", "Porque compilar no garantiza que no haya virus."],
+                correct: 1,
+                explanation: "El ejecutable no es el único entregable. La documentación y repositorios son críticos, y la fase de mantenimiento lleva hasta el 80% del esfuerzo."
+            }
+        ];
+
+        const matchData = [
+            { id: 1, left: "Cascada", right: "Requisitos estables y sistemas hiper-comprendidos.", matchId: 1 },
+            { id: 2, left: "Prototipado", right: "Alta incertidumbre del cliente o requisitos incompletos.", matchId: 2 },
+            { id: 3, left: "Modelos Formales", right: "Sistemas críticos (aviación, medicina) máxima fiabilidad.", matchId: 3 },
+            { id: 4, left: "Espiral", right: "Proyectos complejos con alto nivel de riesgo técnico/negocio.", matchId: 4 },
+            { id: 5, left: "Basado en Componentes", right: "Entornos con alta madurez de reutilización.", matchId: 5 },
+        ];
+
+        const flashcardsData = [
+            { front: "Ley de Ziv", back: "\"Los requisitos nunca se entienden completamente\"." },
+            { front: "Ley de Humphrey", back: "\"Los usuarios no saben realmente el software que quieren hasta que lo ven funcionando\"." },
+            { front: "Lema de Wegner", back: "\"Un sistema interactivo nunca puede ser especificado ni testeado por completo\"." },
+            { front: "Sistemas Heredados (Legacy)", back: "Sistemas obsoletos pero de misión crítica que mantienen operativas a las empresas. Mayor reto de mantenimiento." },
+            { front: "Ingeniería de Sistemas vs IS", back: "Sistemas abarca macroestructura (Hardware, Redes, Software). IS se especializa microscópicamente en el ciclo de vida de la aplicación." },
+            { front: "Calidad de Interfaz (W3C)", back: "Accesibilidad Universal: diseño contemplando usuarios sin visión, lectura limitada o limitaciones cognitivas." }
+        ];
+
+        const timelineData = [
+            { id: '1950', era: "1950-60 (Artesanal)", event: "Software como añadido al hardware. Lenguajes de bajo nivel." },
+            { id: '1960', era: "1960-70 (La Crisis)", event: "Primeras aplicaciones complejas. Fracasos sistemáticos y sobrecostos." },
+            { id: '1970', era: "1970-80 (Estructuración)", event: "Programación estructurada, modelo relacional." },
+            { id: '1980', era: "1980-90 (Paradigma OO)", event: "Orientación a Objetos, tecnología CASE, BD." },
+            { id: '1990', era: "1990-00 (Estandarización)", event: "UML (1997), Patrones, POO masiva, Web 1.0." },
+            { id: '2000', era: "2000-10 (Agilidad)", event: "Web 2.0, métodos ágiles, SOA, Model-Driven Engineering." }
+        ];
+
+        const scenariosData = [
+            {
+                title: "El Mito de la Gestión (Retrasos)",
+                context: "Estás dirigiendo un proyecto para un banco. Están a un mes de la fecha de entrega y el equipo lleva 3 semanas de retraso. El gerente propone contratar a 4 programadores extra mañana mismo.",
+                options: [
+                    { text: "Aceptar. Más manos escribiendo código acelerarán la entrega.", isCorrect: false },
+                    { text: "Rechazar basándote en que añadir recursos a un proyecto atrasado lo retrasa más (Ley de Brooks).", isCorrect: true }
+                ],
+                feedback: "Exacto. La curva de aprendizaje y la sobrecarga de comunicación de los nuevos integrantes retrasarán aún más al equipo original."
+            },
+            {
+                title: "El Costo del Cambio (Analogía del Edificio)",
+                context: "El cliente quiere reestructurar la lógica central del sistema. El software YA está implementado y los usuarios lo están usando (Fase de Mantenimiento).",
+                options: [
+                    { text: "El costo del cambio será gigantesco (60x a 100x), equivalente a destruir baños y reubicar plomería con los inquilinos viviendo ahí.", isCorrect: true },
+                    { text: "El costo será bajo (1x), equivalente a usar una goma de borrar, porque el software es siempre flexible.", isCorrect: false }
+                ],
+                feedback: "Correcto. Un cambio en mantenimiento es destructivo y costoso frente a cambiar un diagrama en la fase de requerimientos."
+            },
+            {
+                title: "Documentación: El POS y el Cliente",
+                context: "Estás diseñando un Sistema de Punto de Venta (POS). Tienes este requerimiento: '1.1. El módulo de cobro consumirá la API v2 de MercadoPago. Timeout de 3s. Try-catch para log local.'",
+                options: [
+                    { text: "Es un Documento de Requisitos de Usuario (DRU), ideal para que lo lea el dueño del local.", isCorrect: false },
+                    { text: "Es una Especificación de Requisitos de Software (ERS), un contrato técnico para desarrolladores.", isCorrect: true }
+                ],
+                feedback: "Perfecto. El DRU para el cliente diría simplemente: 'El cajero tiene que poder cobrar con MercadoPago rápido'."
+            }
+        ];
+
+        // ==========================================
+        // 🚀 COMPONENTE PRINCIPAL (APP)
+        // ==========================================
+
+        function App() {
+            const [currentView, setCurrentView] = useState('home');
+            const [xp, setXp] = useState(0);
+            const [level, setLevel] = useState(1);
+            const [completedModules, setCompletedModules] = useState([]);
+
+            // Sistema de niveles simple
+            useEffect(() => {
+                if (xp >= 1000) setLevel('Arquitecto de Software');
+                else if (xp >= 600) setLevel('Ingeniero Semi-Senior');
+                else if (xp >= 300) setLevel('Ingeniero Junior');
+                else setLevel('Analista Novato');
+            }, [xp]);
+
+            const gainXp = (amount, moduleId) => {
+                setXp(prev => prev + amount);
+                if (moduleId && !completedModules.includes(moduleId)) {
+                    setCompletedModules(prev => [...prev, moduleId]);
+                }
+            };
+
+            return (
+                <div className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-indigo-500/40">
+                    {/* Header Fijo */}
+                    <header className="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 md:px-8 py-4 flex justify-between items-center shadow-xl">
+                        <div className="flex items-center gap-4 cursor-pointer group" onClick={() => setCurrentView('home')}>
+                            <div className="bg-gradient-to-br from-indigo-500 to-purple-600 p-2 md:p-3 rounded-xl group-hover:scale-105 transition-transform shadow-lg shadow-indigo-500/30">
+                                <BrainCircuit size={28} className="text-white" />
+                            </div>
+                            <div>
+                                <h1 className="font-extrabold text-lg md:text-2xl tracking-tight bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">
+                                    Academia IS
+                                </h1>
+                            </div>
+                        </div>
+
+                        <div className="flex flex-col items-end">
+                            <div className="flex items-center gap-2 bg-slate-800/80 px-4 py-1.5 rounded-full border border-slate-700 shadow-inner">
+                                <Zap size={16} className="text-amber-400 fill-amber-400/20" />
+                                <span className="font-bold text-amber-400">{xp} <span className="text-slate-400 text-xs">XP</span></span>
+                            </div>
+                            <span className="text-[10px] md:text-xs text-indigo-300 font-bold mt-1 uppercase tracking-wider">{level}</span>
+                        </div>
+                    </header>
+
+                    {/* Área Principal */}
+                    <main className="max-w-6xl mx-auto p-4 md:p-8 min-h-[calc(100vh-90px)]">
+                        {currentView === 'home' && <HomeView setView={setCurrentView} completed={completedModules} />}
+                        {currentView === 'quiz' && <QuizGame onBack={() => setCurrentView('home')} gainXp={gainXp} />}
+                        {currentView === 'match' && <MatchGame onBack={() => setCurrentView('home')} gainXp={gainXp} />}
+                        {currentView === 'flashcards' && <FlashcardsView onBack={() => setCurrentView('home')} gainXp={gainXp} />}
+                        {currentView === 'timeline' && <TimelineGame onBack={() => setCurrentView('home')} gainXp={gainXp} />}
+                        {currentView === 'simulator' && <SimulatorGame onBack={() => setCurrentView('home')} gainXp={gainXp} />}
+                    </main>
+                </div>
+            );
+        }
+
+        // ==========================================
+        // 🏠 VISTA: DASHBOARD PRINCIPAL
+        // ==========================================
+
+        function HomeView({ setView, completed }) {
+            const modules = [
+                { id: 'quiz', title: 'Evaluación Teórica', desc: 'Mitos, naturalezas y capas de la IS.', icon: <BookOpen size={28} />, color: 'from-blue-600 to-indigo-600' },
+                { id: 'match', title: 'Conexión de Modelos', desc: 'Ciclos de vida y sus entornos de aplicación.', icon: <Gamepad2 size={28} />, color: 'from-emerald-600 to-teal-600' },
+                { id: 'timeline', title: 'Cronología Histórica', desc: 'Ordena la evolución y la "Crisis del Software".', icon: <Clock size={28} />, color: 'from-amber-600 to-orange-600' },
+                { id: 'simulator', title: 'Simulador de Casos', desc: 'Toma decisiones basadas en las leyes y analogías.', icon: <ShieldAlert size={28} />, color: 'from-rose-600 to-red-600' },
+                { id: 'flashcards', title: 'Leyes y Glosario', desc: 'Ziv, Humphrey, Wegner, DFC y SWEBOK.', icon: <Layers size={28} />, color: 'from-purple-600 to-fuchsia-600' }
+            ];
+
+            const progress = (completed.length / modules.length) * 100;
+
+            return (
+                <div className="animate-in fade-in duration-500">
+                    <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-10 mb-10 flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl relative overflow-hidden">
+                        <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl"></div>
+                        <div className="relative z-10 w-full md:w-2/3 space-y-4 text-center md:text-left">
+                            <h2 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight">
+                                Centro de <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">Entrenamiento IS</span>
+                            </h2>
+                            <p className="text-slate-400 text-lg leading-relaxed">
+                                Domine los fundamentos de la Ingeniería de Software mediante módulos interactivos extraídos directamente de su apunte académico.
+                            </p>
+                        </div>
+                        <div className="relative z-10 w-full md:w-1/3 flex flex-col items-center bg-slate-800/50 p-6 rounded-2xl border border-slate-700/50">
+                            <span className="text-sm font-bold text-slate-300 uppercase tracking-widest mb-3">Progreso del Temario</span>
+                            <div className="relative w-32 h-32 flex items-center justify-center">
+                                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="45" fill="none" stroke="#1e293b" strokeWidth="8" />
+                                    <circle cx="50" cy="50" r="45" fill="none" stroke="url(#gradient)" strokeWidth="8" strokeDasharray="283" strokeDashoffset={283 - (283 * progress) / 100} className="transition-all duration-1000 ease-out" strokeLinecap="round" />
+                                    <defs>
+                                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stopColor="#818cf8" />
+                                            <stop offset="100%" stopColor="#2dd4bf" />
+                                        </linearGradient>
+                                    </defs>
+                                </svg>
+                                <div className="absolute text-2xl font-black text-white">{Math.round(progress)}%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {modules.map(mod => {
+                            const isDone = completed.includes(mod.id);
+                            return (
+                                <button
+                                    key={mod.id}
+                                    onClick={() => setView(mod.id)}
+                                    className="flex flex-col text-left bg-slate-900 border border-slate-800 hover:border-indigo-500/50 p-6 md:p-8 rounded-3xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-indigo-500/10 group relative overflow-hidden"
+                                >
+                                    {isDone && (
+                                        <div className="absolute top-4 right-4 bg-emerald-500/20 text-emerald-400 p-1 rounded-full">
+                                            <CheckCircle2 size={20} />
+                                        </div>
+                                    )}
+                                    <div className={`p-4 rounded-2xl bg-gradient-to-br ${mod.color} w-min text-white mb-6 shadow-lg shadow-black/20 group-hover:scale-110 transition-transform`}>
+                                        {mod.icon}
+                                    </div>
+                                    <h3 className="text-xl font-bold mb-3 text-slate-100">{mod.title}</h3>
+                                    <p className="text-slate-400 text-sm leading-relaxed mb-6 flex-grow">{mod.desc}</p>
+                                    <div className="text-sm font-bold text-indigo-400 flex items-center group-hover:text-indigo-300">
+                                        {isDone ? 'Repasar Módulo' : 'Iniciar Módulo'} <ChevronRight size={16} className="ml-1 group-hover:translate-x-1 transition-transform" />
+                                    </div>
+                                </button>
+                            )
+                        })}
+                    </div>
+                </div>
+            );
+        }
+
+        // ==========================================
+        // 🎮 MODULO 1: QUIZ (Ampliación)
+        // ==========================================
+
+        function QuizGame({ onBack, gainXp }) {
+            const [currentQ, setCurrentQ] = useState(0);
+            const [selectedOpt, setSelectedOpt] = useState(null);
+            const [showResult, setShowResult] = useState(false);
+            const [score, setScore] = useState(0);
+
+            const question = quizData[currentQ];
+
+            const handleSelect = (idx) => {
+                if (showResult) return;
+                setSelectedOpt(idx);
+                setShowResult(true);
+                if (idx === question.correct) {
+                    setScore(s => s + 1);
+                    gainXp(15, null); // Small XP per correct
+                }
+            };
+
+            const handleNext = () => {
+                if (currentQ < quizData.length - 1) {
+                    setCurrentQ(prev => prev + 1);
+                    setSelectedOpt(null);
+                    setShowResult(false);
+                } else {
+                    gainXp(50, 'quiz'); // Module completion XP
+                    onBack();
+                }
+            };
+
+            return (
+                <div className="max-w-3xl mx-auto animate-in fade-in">
+                    <TopBar onBack={onBack} title={`Pregunta ${currentQ + 1} de ${quizData.length}`} />
+
+                    <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-10 shadow-2xl relative overflow-hidden">
+                        <h3 className="text-xl md:text-2xl font-bold mb-8 text-white leading-relaxed">
+                            {question.question}
+                        </h3>
+
+                        <div className="space-y-4">
+                            {question.options.map((opt, idx) => {
+                                let btnState = "bg-slate-800/50 border-slate-700 text-slate-300 hover:bg-slate-800 hover:border-indigo-500";
+                                if (showResult) {
+                                    if (idx === question.correct) btnState = "bg-emerald-900/40 border-emerald-500 text-emerald-300 scale-[1.02] shadow-lg shadow-emerald-500/20";
+                                    else if (idx === selectedOpt) btnState = "bg-rose-900/40 border-rose-500 text-rose-300 opacity-80";
+                                    else btnState = "bg-slate-900 border-slate-800 opacity-40";
+                                }
+                                return (
+                                    <button
+                                        key={idx}
+                                        disabled={showResult}
+                                        onClick={() => handleSelect(idx)}
+                                        className={`w-full text-left p-5 rounded-2xl border-2 transition-all duration-300 flex items-center justify-between font-medium ${btnState}`}
+                                    >
+                                        <span>{opt}</span>
+                                        {showResult && idx === question.correct && <CheckCircle2 className="text-emerald-500 shrink-0 ml-4" />}
+                                        {showResult && idx === selectedOpt && idx !== question.correct && <XCircle className="text-rose-500 shrink-0 ml-4" />}
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        {showResult && (
+                            <div className="mt-8 animate-in slide-in-from-bottom-4 bg-indigo-900/20 border border-indigo-500/30 p-5 rounded-2xl">
+                                <h4 className="font-bold text-indigo-400 flex items-center mb-2"><BookOpen size={18} className="mr-2" /> Explicación del Apunte</h4>
+                                <p className="text-slate-300 leading-relaxed mb-6">{question.explanation}</p>
+                                <button
+                                    onClick={handleNext}
+                                    className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-4 rounded-xl flex items-center justify-center transition-all shadow-lg shadow-indigo-500/25"
+                                >
+                                    {currentQ < quizData.length - 1 ? 'Siguiente Pregunta' : 'Finalizar Módulo'} <ChevronRight className="ml-2" />
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        // ==========================================
+        // 🎮 MODULO 2: CONEXIÓN DE MODELOS
+        // ==========================================
+
+        function MatchGame({ onBack, gainXp }) {
+            const [itemsLeft, setItemsLeft] = useState([]);
+            const [itemsRight, setItemsRight] = useState([]);
+            const [selectedLeft, setSelectedLeft] = useState(null);
+            const [selectedRight, setSelectedRight] = useState(null);
+            const [matches, setMatches] = useState([]);
+            const [errorPair, setErrorPair] = useState(null);
+
+            useEffect(() => {
+                setItemsLeft([...matchData].sort(() => Math.random() - 0.5));
+                setItemsRight([...matchData].sort(() => Math.random() - 0.5));
+            }, []);
+
+            useEffect(() => {
+                if (selectedLeft && selectedRight) {
+                    if (selectedLeft.matchId === selectedRight.matchId) {
+                        setMatches(prev => [...prev, selectedLeft.matchId]);
+                        gainXp(20, null);
+                        setSelectedLeft(null); setSelectedRight(null);
+                    } else {
+                        setErrorPair({ left: selectedLeft.id, right: selectedRight.id });
+                        setTimeout(() => { setErrorPair(null); setSelectedLeft(null); setSelectedRight(null); }, 800);
+                    }
+                }
+            }, [selectedLeft, selectedRight, gainXp]);
+
+            const isCompleted = matches.length === matchData.length;
+            if (isCompleted && matches.length > 0) gainXp(50, 'match'); // Completion bonus
+
+            return (
+                <div className="max-w-5xl mx-auto animate-in fade-in">
+                    <TopBar onBack={onBack} title={`Acuerdos: ${matches.length} / ${matchData.length}`} />
+
+                    <div className="text-center mb-10">
+                        <h2 className="text-3xl font-bold text-white mb-2">Empareja el Ciclo de Vida</h2>
+                        <p className="text-slate-400">Modelo a la izquierda, entorno ideal a la derecha.</p>
+                    </div>
+
+                    <div className="grid md:grid-cols-2 gap-8 relative">
+                        {/* Línea conectora visual en desktop */}
+                        <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-px bg-slate-800 -translate-x-1/2"></div>
+
+                        <div className="space-y-4">
+                            {itemsLeft.map(item => {
+                                const isMatched = matches.includes(item.matchId);
+                                const isSelected = selectedLeft?.id === item.id;
+                                const isError = errorPair?.left === item.id;
+
+                                let classes = "bg-slate-900 border-slate-700 text-slate-300 hover:border-indigo-400";
+                                if (isMatched) classes = "bg-emerald-900/10 border-emerald-500/30 text-emerald-500/50 opacity-50";
+                                else if (isSelected) classes = "bg-indigo-600 border-indigo-400 text-white shadow-lg shadow-indigo-500/40 scale-105 z-10 relative";
+                                else if (isError) classes = "bg-rose-900/50 border-rose-500 text-rose-300 animate-shake";
+
+                                return (
+                                    <button key={`L${item.id}`} disabled={isMatched || errorPair} onClick={() => setSelectedLeft(item)}
+                                        className={`w-full p-5 rounded-2xl border-2 font-bold text-lg text-left transition-all duration-200 ${classes}`}>
+                                        {item.left}
+                                    </button>
+                                )
+                            })}
+                        </div>
+
+                        <div className="space-y-4">
+                            {itemsRight.map(item => {
+                                const isMatched = matches.includes(item.matchId);
+                                const isSelected = selectedRight?.id === item.id;
+                                const isError = errorPair?.right === item.id;
+
+                                let classes = "bg-slate-900 border-slate-700 text-slate-300 hover:border-cyan-400";
+                                if (isMatched) classes = "bg-emerald-900/10 border-emerald-500/30 text-emerald-500/50 opacity-50";
+                                else if (isSelected) classes = "bg-cyan-600 border-cyan-400 text-white shadow-lg shadow-cyan-500/40 scale-105 z-10 relative";
+                                else if (isError) classes = "bg-rose-900/50 border-rose-500 text-rose-300 animate-shake";
+
+                                return (
+                                    <button key={`R${item.id}`} disabled={isMatched || errorPair} onClick={() => setSelectedRight(item)}
+                                        className={`w-full p-5 rounded-2xl border-2 font-medium text-left transition-all duration-200 ${classes}`}>
+                                        {item.right}
+                                    </button>
+                                )
+                            })}
+                        </div>
+                    </div>
+
+                    {isCompleted && (
+                        <div className="mt-12 text-center animate-in slide-in-from-bottom-4">
+                            <button onClick={onBack} className="bg-emerald-600 text-white font-bold py-4 px-10 rounded-xl hover:bg-emerald-500 shadow-lg shadow-emerald-500/30 transition-all">
+                                Módulo Completado - Volver
+                            </button>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // ==========================================
+        // 🎮 MODULO 3: CRONOLOGÍA (NUEVO)
+        // ==========================================
+
+        function TimelineGame({ onBack, gainXp }) {
+            const [events, setEvents] = useState([]);
+            const [selectedEra, setSelectedEra] = useState(null);
+            const [placed, setPlaced] = useState({}); // { eraId: eventText }
+
+            useEffect(() => {
+                setEvents([...timelineData].sort(() => Math.random() - 0.5));
+            }, []);
+
+            const handlePlace = (eventData) => {
+                if (!selectedEra) return;
+
+                if (selectedEra.id === eventData.id) {
+                    setPlaced(prev => ({ ...prev, [selectedEra.id]: eventData.event }));
+                    gainXp(20, null);
+                    setSelectedEra(null);
+                } else {
+                    setSelectedEra(null); // Simple penalty/reset
+                }
+            };
+
+            const isCompleted = Object.keys(placed).length === timelineData.length;
+            if (isCompleted) gainXp(50, 'timeline');
+
+            return (
+                <div className="max-w-5xl mx-auto animate-in fade-in">
+                    <TopBar onBack={onBack} title="Ordena la Evolución y la Crisis" />
+
+                    <p className="text-center text-slate-400 mb-8">
+                        1. Selecciona una década en la línea de tiempo.<br />
+                        2. Toca el hito histórico correspondiente abajo para insertarlo.
+                    </p>
+
+                    {/* Timeline Track */}
+                    <div className="relative border-l-4 border-slate-800 ml-4 md:ml-12 mb-12 space-y-8 py-4">
+                        {timelineData.map((era) => {
+                            const isPlaced = !!placed[era.id];
+                            const isSelected = selectedEra?.id === era.id;
+
+                            return (
+                                <div key={era.id} className="relative pl-8 md:pl-12">
+                                    <div className={`absolute -left-[14px] top-2 w-6 h-6 rounded-full border-4 border-slate-950 ${isPlaced ? 'bg-emerald-500' : isSelected ? 'bg-amber-400 animate-pulse' : 'bg-slate-700'}`}></div>
+                                    <div
+                                        onClick={() => !isPlaced && setSelectedEra(era)}
+                                        className={`p-4 rounded-2xl border-2 cursor-pointer transition-all ${isPlaced ? 'bg-slate-900 border-emerald-500/30' : isSelected ? 'bg-amber-900/20 border-amber-500' : 'bg-slate-900 border-slate-700 hover:border-slate-500'}`}
+                                    >
+                                        <h4 className={`font-bold text-lg ${isPlaced ? 'text-emerald-400' : 'text-slate-200'}`}>{era.era}</h4>
+                                        {isPlaced ? (
+                                            <p className="text-slate-300 mt-2 text-sm">{placed[era.id]}</p>
+                                        ) : (
+                                            <p className="text-slate-600 mt-2 text-sm italic">{isSelected ? 'Selecciona un hito de la lista abajo...' : 'Toca para asignar un hito'}</p>
+                                        )}
+                                    </div>
+                                </div>
+                            )
+                        })}
+                    </div>
+
+                    {/* Options Bank */}
+                    {!isCompleted ? (
+                        <div className={`bg-slate-900 border-t-4 ${selectedEra ? 'border-amber-500 shadow-xl shadow-amber-500/10' : 'border-slate-800'} rounded-t-3xl p-6 fixed bottom-0 left-0 right-0 z-40 max-h-64 overflow-y-auto`}>
+                            <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-3">
+                                {events.map(ev => {
+                                    if (Object.values(placed).includes(ev.event)) return null;
+                                    return (
+                                        <button
+                                            key={ev.id}
+                                            onClick={() => handlePlace(ev)}
+                                            disabled={!selectedEra}
+                                            className={`text-left p-4 rounded-xl border ${selectedEra ? 'bg-slate-800 border-slate-600 hover:bg-slate-700 hover:border-amber-400' : 'bg-slate-900 border-slate-800 opacity-50 cursor-not-allowed'} text-sm text-slate-300 transition-colors`}
+                                        >
+                                            {ev.event}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="text-center pb-20">
+                            <button onClick={onBack} className="bg-emerald-600 text-white font-bold py-4 px-10 rounded-xl hover:bg-emerald-500 shadow-lg shadow-emerald-500/30">
+                                Cronología Completada - Volver
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Espaciador para el banco de opciones fijo */}
+                    {!isCompleted && <div className="h-64"></div>}
+                </div>
+            );
+        }
+
+        // ==========================================
+        // 🎮 MODULO 4: SIMULADOR DE CASOS (NUEVO)
+        // ==========================================
+
+        function SimulatorGame({ onBack, gainXp }) {
+            const [currentIdx, setCurrentIdx] = useState(0);
+            const [showFeedback, setShowFeedback] = useState(false);
+            const [selected, setSelected] = useState(null);
+
+            const scenario = scenariosData[currentIdx];
+
+            const handleChoice = (opt) => {
+                if (showFeedback) return;
+                setSelected(opt);
+                setShowFeedback(true);
+                if (opt.isCorrect) gainXp(40, null);
+            };
+
+            const nextScenario = () => {
+                if (currentIdx < scenariosData.length - 1) {
+                    setCurrentIdx(p => p + 1);
+                    setShowFeedback(false);
+                    setSelected(null);
+                } else {
+                    gainXp(100, 'simulator');
+                    onBack();
+                }
+            };
+
+            return (
+                <div className="max-w-3xl mx-auto animate-in fade-in">
+                    <TopBar onBack={onBack} title={`Caso de Estudio ${currentIdx + 1} de ${scenariosData.length}`} />
+
+                    <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-10 shadow-2xl relative">
+                        <div className="absolute top-0 right-0 p-6 opacity-10">
+                            <ShieldAlert size={100} />
+                        </div>
+
+                        <h2 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-rose-400 to-orange-400 mb-4">{scenario.title}</h2>
+                        <div className="bg-slate-800/50 border border-slate-700 p-6 rounded-2xl mb-8 relative z-10">
+                            <p className="text-lg text-slate-200 leading-relaxed font-serif italic">"{scenario.context}"</p>
+                        </div>
+
+                        <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">¿Qué decisión toma como Ingeniero?</h3>
+
+                        <div className="space-y-4 relative z-10">
+                            {scenario.options.map((opt, i) => {
+                                let clr = "bg-slate-800 hover:bg-slate-700 border-slate-700 hover:border-slate-500 text-slate-200";
+                                if (showFeedback) {
+                                    if (opt.isCorrect) clr = "bg-emerald-900/40 border-emerald-500 text-emerald-300";
+                                    else if (selected === opt) clr = "bg-rose-900/40 border-rose-500 text-rose-300";
+                                    else clr = "opacity-30 bg-slate-800 border-slate-800";
+                                }
+
+                                return (
+                                    <button key={i} disabled={showFeedback} onClick={() => handleChoice(opt)}
+                                        className={`w-full text-left p-5 rounded-xl border-2 transition-all ${clr}`}>
+                                        {opt.text}
+                                    </button>
+                                )
+                            })}
+                        </div>
+
+                        {showFeedback && (
+                            <div className="mt-8 bg-slate-950 border border-slate-800 p-6 rounded-2xl animate-in slide-in-from-bottom-4">
+                                <h4 className={`font-bold flex items-center mb-2 ${selected.isCorrect ? 'text-emerald-400' : 'text-amber-400'}`}>
+                                    {selected.isCorrect ? <CheckCircle2 className="mr-2" /> : <ShieldAlert className="mr-2" />}
+                                    {selected.isCorrect ? 'Decisión Acertada' : 'Consecuencias Críticas'}
+                                </h4>
+                                <p className="text-slate-300 leading-relaxed mb-6">{scenario.feedback}</p>
+                                <button onClick={nextScenario} className="w-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold py-4 rounded-xl transition-all">
+                                    {currentIdx < scenariosData.length - 1 ? 'Siguiente Caso' : 'Finalizar Simulador'}
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        // ==========================================
+        // 🎮 MODULO 5: FLASHCARDS
+        // ==========================================
+
+        function FlashcardsView({ onBack, gainXp }) {
+            const [currentIdx, setCurrentIdx] = useState(0);
+            const [isFlipped, setIsFlipped] = useState(false);
+            const [viewed, setViewed] = useState([0]);
+
+            const card = flashcardsData[currentIdx];
+
+            const handleNext = () => {
+                setIsFlipped(false);
+                setTimeout(() => {
+                    const next = (currentIdx + 1) % flashcardsData.length;
+                    setCurrentIdx(next);
+                    if (!viewed.includes(next)) {
+                        setViewed(p => [...p, next]);
+                        gainXp(10, null);
+                    }
+                    if (viewed.length === flashcardsData.length - 1) gainXp(30, 'flashcards');
+                }, 150);
+            };
+
+            return (
+                <div className="max-w-2xl mx-auto animate-in fade-in flex flex-col items-center">
+                    <TopBar onBack={onBack} title={`Concepto ${currentIdx + 1} de ${flashcardsData.length}`} />
+
+                    <div className="w-full aspect-[4/3] perspective-1000 cursor-pointer mb-8 group" onClick={() => setIsFlipped(!isFlipped)}>
+                        <div className={`relative w-full h-full transition-all duration-700 transform-style-3d ${isFlipped ? 'rotate-y-180' : ''}`}>
+
+                            {/* Front */}
+                            <div className="absolute inset-0 backface-hidden bg-gradient-to-br from-purple-900 to-slate-900 border-2 border-purple-500/30 rounded-[3rem] shadow-2xl flex flex-col items-center justify-center p-8 text-center">
+                                <Layers size={48} className="text-purple-500/50 mb-6" />
+                                <h3 className="text-4xl md:text-5xl font-black text-white mb-4 tracking-tight">{card.front}</h3>
+                                <p className="text-purple-300/60 font-medium text-sm mt-8 tracking-widest uppercase">Tocar para revelar</p>
+                            </div>
+
+                            {/* Back */}
+                            <div className="absolute inset-0 backface-hidden rotate-y-180 bg-slate-800 border-2 border-slate-600 rounded-[3rem] shadow-2xl flex flex-col items-center justify-center p-10 text-center">
+                                <RefreshCcw size={32} className="text-slate-600 mb-6" />
+                                <p className="text-2xl text-slate-200 leading-relaxed font-medium">
+                                    {card.back}
+                                </p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <button onClick={handleNext} className="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white p-4 rounded-full transition-transform hover:scale-110 shadow-lg">
+                        <ChevronRight size={32} />
+                    </button>
+
+                </div>
+            );
+        }
+
+        // ==========================================
+        // 🧩 COMPONENTE UTILITARIO: TOP BAR
+        // ==========================================
+
+        function TopBar({ onBack, title }) {
+            return (
+                <div className="w-full flex justify-between items-center mb-6 md:mb-8 bg-slate-900/50 p-3 md:p-4 rounded-2xl border border-slate-800 gap-2">
+                    <button onClick={onBack} className="flex items-center text-slate-400 hover:text-white font-medium transition-colors group px-2 py-1 text-xs md:text-base flex-shrink-0">
+                        <ArrowLeft size={16} className="mr-1 md:mr-2 group-hover:-translate-x-1 transition-transform md:w-5 md:h-5" /> <span className="hidden sm:inline">Menú Principal</span><span className="sm:hidden">Volver</span>
+                    </button>
+                    <span className="text-slate-500 font-bold uppercase tracking-wider text-[10px] md:text-sm bg-slate-950 px-3 md:px-4 py-1.5 rounded-full border border-slate-800 text-right min-w-0 truncate">
+                        {title}
+                    </span>
+                </div>
+            );
+        }
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>
